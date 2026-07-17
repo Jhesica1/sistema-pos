@@ -1,0 +1,27 @@
+{% extends 'guias/base_guias.html' %}
+{% block title %}Anular Guía{% endblock %}
+
+{% block content %}
+<div class="card border-danger">
+    <div class="card-header bg-danger text-white">
+        🚫 Anular Guía {{ guia.numero_guia }}
+    </div>
+    <div class="card-body">
+        <div class="alert alert-warning">
+            <strong>¿Estás seguro de anular esta guía?</strong><br>
+            Cliente: {{ guia.cliente.razon_social }}<br>
+            Total: Bs. {{ guia.total|floatformat:2 }}
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Motivo de anulación</label>
+                {{ form.motivo }}
+            </div>
+            <button type="submit" class="btn btn-danger">✅ Confirmar Anulación</button>
+            <a href="{% url 'guias:guias_list' %}" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

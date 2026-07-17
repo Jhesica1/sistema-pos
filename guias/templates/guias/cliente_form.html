@@ -1,0 +1,48 @@
+{% extends 'guias/base_guias.html' %}
+{% block title %}{% if cliente %}Editar{% else %}Nuevo{% endif %} Cliente{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>{% if cliente %}✏️ Editar{% else %}➕ Nuevo{% endif %} Cliente</h2>
+    <a href="{% url 'guias:clientes_list' %}" class="btn btn-secondary">← Volver</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">NIT/CI</label>
+                    {{ form.nit }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Razón Social</label>
+                    {{ form.razon_social }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Teléfono</label>
+                    {{ form.telefono }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Email</label>
+                    {{ form.email }}
+                </div>
+                <div class="col-12 mb-3">
+                    <label class="form-label">Dirección</label>
+                    {{ form.direccion }}
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">💾 Guardar</button>
+            <a href="{% url 'guias:clientes_list' %}" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+<style>
+input[type="text"],
+textarea,
+select {
+    text-transform: uppercase;
+}
+</style>
+{% endblock %}

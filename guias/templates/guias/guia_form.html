@@ -1,0 +1,229 @@
+{% extends 'guias/base_guias.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>{{ title }}</h2>
+    <a href="{% url 'guias:guias_list' %}" class="btn btn-secondary">← Volver</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" id="guiaForm">
+            {% csrf_token %}
+            {{ formset.management_form }}
+            
+            <!-- ====== DATOS DE LA GUÍA ====== -->
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">N° Guía</label>
+                    {{ form.numero_guia }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Fecha de emisión</label>
+                    {{ form.fecha_emision }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Cliente</label>
+                    <div class="d-flex gap-2">
+                        {{ form.cliente }}
+                        <a href="{% url 'guias:cliente_create' %}" target="_blank" class="btn btn-sm btn-outline-primary" style="white-space: nowrap;">
+                            + Nuevo
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ====== ORIGEN Y DESTINO ====== -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">📍 Origen</label>
+                    {{ form.origen }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">📍 Destino</label>
+                    {{ form.destino }}
+                </div>
+            </div>
+            
+            <!-- ====== TIPO DE SERVICIO ====== -->
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">Tipo de servicio</label>
+                    {{ form.tipo_servicio }}
+                </div>
+            </div>
+            
+            <!-- ====== DETALLE DE ÍTEMS ====== -->
+            <hr>
+            <h5 class="mb-3">📋 Detalle de Ítems</h5>
+            <p class="text-muted small">Elige entre calcular por <strong>Kilo</strong> o por <strong>Costo Unitario</strong>. El subtotal se calcula automáticamente.</p>
+            
+            <div id="detalles-container">
+                {% for form in formset %}
+                    <div class="detalle-item row border p-3 mb-2 rounded">
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label small">Descripción</label>
+                            {{ form.descripcion }}
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label small">Cantidad</label>
+                            {{ form.cantidad }}
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label small">Calcular por</label>
+                            {{ form.tipo_calculo }}
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label small">Valor unitario</label>
+                            {{ form.valor_unitario }}
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label small">Subtotal</label>
+                            <input type="text" class="form-control subtotal-display" readonly>
+                            {{ form.subtotal.as_hidden }}
+                        </div>
+                        {{ form.id }}
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <button type="button" class="btn btn-outline-primary btn-sm mb-3" id="agregar-detalle">
+                + Agregar ítem
+            </button>
+            
+            <hr>
+            
+            <!-- ====== OBSERVACIONES ====== -->
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">Observaciones</label>
+                    {{ form.observaciones }}
+                </div>
+            </div>
+            
+            <!-- ====== TOTALES ====== -->
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="text-end p-3 bg-light rounded">
+                        <h3><strong>TOTAL: </strong> <span id="total">0.00</span> Bs.</h3>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary">💾 Guardar Guía</button>
+                <a href="{% url 'guias:guias_list' %}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // Función para calcular subtotal de un ítem
+    function calcularSubtotalItem(item) {
+        var cantidad = parseFloat(item.querySelector('[id$=cantidad]').value) || 0;
+        var valor_unitario = parseFloat(item.querySelector('[id$=valor_unitario]').value) || 0;
+        var subtotal = cantidad * valor_unitario;
+        
+        item.querySelector('.subtotal-display').value = subtotal.toFixed(2);
+        item.querySelector('[id$=subtotal]').value = subtotal;
+        
+        return subtotal;
+    }
+    
+    // Función para calcular total general
+    function calcularTotal() {
+        var total = 0;
+        document.querySelectorAll('.detalle-item').forEach(function(item) {
+            total += calcularSubtotalItem(item);
+        });
+        document.getElementById('total').textContent = total.toFixed(2);
+    }
+    
+    // Eventos para cambios en cantidad o valor unitario
+    document.querySelectorAll('.detalle-item').forEach(function(item) {
+        var inputs = item.querySelectorAll('[id$=cantidad], [id$=valor_unitario]');
+        inputs.forEach(function(input) {
+            input.addEventListener('input', function() {
+                calcularTotal();
+            });
+            input.addEventListener('change', function() {
+                calcularTotal();
+            });
+        });
+        
+        // También recalcular cuando cambia el tipo de cálculo
+        var tipo_calculo = item.querySelector('[id$=tipo_calculo]');
+        if (tipo_calculo) {
+            tipo_calculo.addEventListener('change', function() {
+                calcularTotal();
+            });
+        }
+    });
+    
+    // Agregar más detalles dinámicamente
+    var totalForms = document.getElementById('id_detalles_carga-TOTAL_FORMS');
+    var container = document.getElementById('detalles-container');
+    
+    document.getElementById('agregar-detalle').addEventListener('click', function() {
+        var index = parseInt(totalForms.value);
+        var newForm = document.querySelector('.detalle-item').cloneNode(true);
+        
+        // Actualizar IDs y names
+        newForm.innerHTML = newForm.innerHTML.replace(/-\d+-/g, '-' + index + '-');
+        newForm.querySelectorAll('input, textarea, select').forEach(function(el) {
+            el.value = '';
+            if (el.type !== 'hidden') {
+                el.value = '';
+            }
+            el.id = el.id.replace(/-\d+-/, '-' + index + '-');
+            el.name = el.name.replace(/-\d+-/, '-' + index + '-');
+        });
+        
+        // Actualizar labels
+        newForm.querySelectorAll('label').forEach(function(el) {
+            el.htmlFor = el.htmlFor.replace(/-\d+-/, '-' + index + '-');
+        });
+        
+        // Resetear subtotal
+        newForm.querySelector('.subtotal-display').value = '0.00';
+        
+        container.appendChild(newForm);
+        totalForms.value = index + 1;
+        
+        // Re-asignar eventos
+        newForm.querySelectorAll('[id$=cantidad], [id$=valor_unitario]').forEach(function(input) {
+            input.addEventListener('input', function() {
+                calcularTotal();
+            });
+            input.addEventListener('change', function() {
+                calcularTotal();
+            });
+        });
+        
+        var tipo_calculo = newForm.querySelector('[id$=tipo_calculo]');
+        if (tipo_calculo) {
+            tipo_calculo.addEventListener('change', function() {
+                calcularTotal();
+            });
+        }
+        
+        // Calcular totales
+        calcularTotal();
+    });
+    
+    // Calcular inicialmente
+    calcularTotal();
+});
+</script>
+<style>
+input[type="text"],
+textarea,
+select {
+    text-transform: uppercase;
+}
+</style>
+{% endblock %}

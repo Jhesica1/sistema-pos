@@ -1,0 +1,79 @@
+{% extends 'guias/base_guias.html' %}
+{% block title %}Lista de Guías{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>📋 Guías de Transporte</h2>
+    <a href="{% url 'guias:guia_create' %}" class="btn btn-primary">
+        + Nueva Guía
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>N° Guía</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Origen</th>
+                        <th>Destino</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for guia in guias %}
+                    <tr>
+                        <td><strong>{{ guia.numero_guia }}</strong></td>
+                        <td>{{ guia.fecha_emision|date:"d/m/Y" }}</td>
+                        <td>{{ guia.cliente.razon_social }}</td>
+                        <td>{{ guia.origen }}</td>
+                        <td>{{ guia.destino }}</td>
+                        <td>Bs. {{ guia.calcular_total|floatformat:2 }}</td>
+                        <td>
+                            {% if guia.anulado %}
+                                <span class="badge bg-danger">Anulada</span>
+                            {% else %}
+                                <span class="badge bg-success">Activa</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <!-- Ver detalle -->
+                                <a href="{% url 'guias:guia_detail' guia.id %}" class="btn btn-outline-primary" title="Ver detalle">👁️</a>
+                                
+                                {% if not guia.anulado %}
+                                    <!-- Editar -->
+                                    <a href="{% url 'guias:guia_edit' guia.id %}" class="btn btn-outline-secondary" title="Editar">✏️</a>
+                                    <!-- Anular -->
+                                    <a href="{% url 'guias:guia_anular' guia.id %}" class="btn btn-outline-danger" title="Anular">🚫</a>
+                                {% else %}
+                                    <!-- Eliminar (solo anuladas) -->
+                                    <a href="{% url 'guias:guia_delete' guia.id %}" class="btn btn-outline-danger" onclick="return confirm('¿Eliminar esta guía?')" title="Eliminar">🗑️</a>
+                                {% endif %}
+                                
+                                <!-- PDF Normal A4 -->
+                                <a href="{% url 'guias:guia_pdf' guia.id %}" target="_blank" class="btn btn-outline-primary" title="PDF A4">📄</a>
+                                
+                                <!-- PDF Rollo (NUEVO) -->
+                                <a href="{% url 'guias:guia_rollo' guia.id %}" target="_blank" class="btn btn-outline-warning" title="PDF Rollo 80mm">🧾</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            No hay guías registradas. <a href="{% url 'guias:guia_create' %}">Crear una</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

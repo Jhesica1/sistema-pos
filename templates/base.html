@@ -1,0 +1,236 @@
+{% load pwa %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sistema POS TCM</title>
+    {% progressive_web_app_meta %}
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            padding: 35px 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .logo {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+        h1 {
+            color: #1a237e;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        .status {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #4caf50;
+        }
+        .status-text {
+            color: #2e7d32;
+            font-weight: 500;
+            font-size: 15px;
+        }
+        .info-box {
+            background: #fff3e0;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+            border-left: 4px solid #ff9800;
+        }
+        .info-box h3 {
+            color: #e65100;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .info-box li {
+            color: #555;
+            font-size: 14px;
+            margin: 8px 0;
+            list-style: none;
+        }
+        .info-box li::before {
+            content: "📱 ";
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .menu-card {
+            background: #f8f9fa;
+            padding: 25px 15px;
+            border-radius: 15px;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            cursor: pointer;
+            display: block;
+        }
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-color: #1a237e;
+            background: white;
+        }
+        .menu-card .icon {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .menu-card .label {
+            font-size: 14px;
+            font-weight: 600;
+            display: block;
+        }
+        .menu-card .desc {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+            display: block;
+        }
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 14px;
+            margin: 8px 0;
+            background: #1a237e;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            background: #0d47a1;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26,35,126,0.3);
+        }
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .footer {
+            margin-top: 25px;
+            font-size: 12px;
+            color: #999;
+        }
+        .badge {
+            display: inline-block;
+            background: #4caf50;
+            color: white;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        input[type="text"],
+        textarea,
+        select {
+            text-transform: uppercase;
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🏪</div>
+        <h1>Sistema POS TCM</h1>
+        <p class="subtitle">Gestión de guías y facturación</p>
+        
+        <div class="status">
+            <div class="status-text">✅ Sistema funcionando correctamente</div>
+        </div>
+
+        <div class="info-box">
+            <h3>📱 Instalación en móvil</h3>
+            <li>Abre esta página en Chrome</li>
+            <li>Toca el ícono ⋮ (menú)</li>
+            <li>Selecciona "Instalar aplicación"</li>
+            <li>Listo, tendrás acceso desde tu pantalla de inicio</li>
+        </div>
+
+        <!-- MENÚ PRINCIPAL -->
+        <div class="menu-grid">
+            <a href="/guias/" class="menu-card">
+                <span class="icon">📋</span>
+                <span class="label">Ver Guías</span>
+                <span class="desc">Lista de todas las guías</span>
+            </a>
+            <a href="/guias/nueva/" class="menu-card">
+                <span class="icon">➕</span>
+                <span class="label">Nueva Guía</span>
+                <span class="desc">Crear guía de remisión</span>
+            </a>
+            <a href="/guias/clientes/" class="menu-card">
+                <span class="icon">👤</span>
+                <span class="label">Clientes</span>
+                <span class="desc">Gestionar clientes</span>
+            </a>
+            <a href="/admin/" class="menu-card">
+                <span class="icon">⚙️</span>
+                <span class="label">Admin</span>
+                <span class="desc">Panel de administración</span>
+            </a>
+        </div>
+
+        <div class="footer">
+            <span class="badge">PWA</span> &nbsp;|&nbsp; Sistema v1.0
+        </div>
+    </div>
+
+    <script>
+        // Registrar Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/serviceworker.js')
+                    .then(function(registration) {
+                        console.log('Service Worker registrado exitosamente:', registration);
+                    })
+                    .catch(function(error) {
+                        console.log('Error al registrar Service Worker:', error);
+                    });
+            });
+        }
+
+        // Detectar si la app está instalada
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            console.log('App instalada en modo standalone');
+        }
+    </script>
+</body>
+</html>
